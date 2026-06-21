@@ -3,6 +3,20 @@ echo ===================================================
 echo   Menjalankan TradeWise AI (Backend + Frontend)
 echo ===================================================
 
+:: Bebaskan Port 8000 jika sedang digunakan
+echo [INFO] Memeriksa dan membebaskan Port 8000...
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr :8000 ^| findstr LISTENING') do (
+    echo [INFO] Menghentikan proses dengan PID %%a yang menggunakan Port 8000...
+    taskkill /f /pid %%a >nul 2>&1
+)
+
+:: Bebaskan Port 3000 jika sedang digunakan
+echo [INFO] Memeriksa dan membebaskan Port 3000...
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr :3000 ^| findstr LISTENING') do (
+    echo [INFO] Menghentikan proses dengan PID %%a yang menggunakan Port 3000...
+    taskkill /f /pid %%a >nul 2>&1
+)
+
 :: Pastikan file .env ada di backend
 if not exist "backend\.env" (
     echo [INFO] Membuat file backend\.env dari template .env.example...
