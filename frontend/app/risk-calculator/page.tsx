@@ -2,152 +2,219 @@
 
 import React, { useState } from 'react';
 import Sidebar from '@/components/Sidebar';
-import { ShieldAlert, RefreshCw, Info, HelpCircle } from 'lucide-react';
+import Header from '@/components/Header';
+import { 
+  ShieldAlert, 
+  HelpCircle, 
+  ChevronRight, 
+  Percent, 
+  Activity, 
+  TrendingUp 
+} from 'lucide-react';
 
 export default function RiskCalculator() {
-  const [balance, setBalance] = useState('1000');
-  const [riskPercent, setRiskPercent] = useState('1');
-  const [stopLoss, setStopLoss] = useState('20');
   const [symbol, setSymbol] = useState('EURUSD');
+  const [balance, setBalance] = useState('124502');
+  const [riskPercent, setRiskPercent] = useState('1.5');
+  const [entryPrice, setEntryPrice] = useState('1.08510');
+  const [stopLoss, setStopLoss] = useState('30');
+  const [isCalculated, setIsCalculated] = useState(true);
 
-  // Math sizing logic
-  const calculatedRiskAmount = (parseFloat(balance) || 0) * ((parseFloat(riskPercent) || 0) / 100);
+  // Sizing Math Logic
+  const balNum = parseFloat(balance) || 124502;
+  const rskNum = parseFloat(riskPercent) || 1.5;
+  const slNum = parseFloat(stopLoss) || 30;
+
+  const riskAmount = balNum * (rskNum / 100);
   
   const getPipValue = (sym: string) => {
     const cleanSym = sym.replace("/", "").replace("_", "").toUpperCase();
     if (cleanSym === 'USDJPY') return 9.0;
-    return 10.0; // standard default
+    return 10.0;
   };
   
-  const pipValue = getPipValue(symbol);
-  const stopLossPips = parseFloat(stopLoss) || 1;
-  const suggestedLot = stopLossPips > 0 
-    ? calculatedRiskAmount / (stopLossPips * pipValue)
-    : 0.01;
-    
-  const lotSize = Math.max(suggestedLot, 0.01);
-  const formattedLotSize = Number(lotSize.toFixed(2));
+  const pipVal = getPipValue(symbol);
+  const calculatedLots = slNum > 0 ? riskAmount / (slNum * pipVal) : 0.01;
+  const finalLots = Math.max(0.01, parseFloat(calculatedLots.toFixed(2)));
+
+  const handleCalculate = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsCalculated(true);
+  };
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
+    <div className="flex min-h-screen bg-slate-950 text-slate-100 font-sans">
       <Sidebar />
       <main className="flex-1 p-8 overflow-y-auto max-w-7xl mx-auto w-full">
-        {/* Header */}
-        <div className="mb-8 border-b border-blue-900/10 pb-5">
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-50 tracking-wide">Risk Calculator</h1>
-          <p className="text-slate-400 text-sm mt-1">Kalkulasi lot size aman berdasarkan modal, toleransi kerugian, dan jarak stop loss Anda</p>
-        </div>
+        {/* Header component */}
+        <Header title="Risk Calculator" />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Inputs Column */}
-          <div className="md:col-span-1 p-6 bg-slate-900/40 border border-blue-900/20 rounded-2xl space-y-6">
-            <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5 text-cyan-400" /> Parameter Transaksi
-            </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          {/* LEFT PANEL: Inputs & Sizing (lg:col-span-8) */}
+          <div className="lg:col-span-8 space-y-8">
             
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs text-slate-500 font-semibold uppercase mb-2">Currency Pair / Komoditas</label>
-                <select 
-                  value={symbol} 
-                  onChange={(e) => setSymbol(e.target.value)}
-                  className="w-full bg-slate-950 border border-blue-900/40 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-400 transition-colors"
-                >
-                  <option value="EURUSD">EURUSD (Standard Pip: $10)</option>
-                  <option value="GBPUSD">GBPUSD (Standard Pip: $10)</option>
-                  <option value="USDJPY">USDJPY (Standard Pip: $9)</option>
-                  <option value="XAUUSD">XAUUSD / Emas (Standard Pip: $10)</option>
-                </select>
+            {/* Input Form */}
+            <div className="p-6 bg-slate-900/30 border border-slate-900 rounded-2xl">
+              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-6">Sizing parameters</h3>
+              
+              <form onSubmit={handleCalculate} className="space-y-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                  <div>
+                    <label className="block text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-2">Asset pair</label>
+                    <select 
+                      value={symbol} 
+                      onChange={(e) => setSymbol(e.target.value)}
+                      className="w-full bg-slate-950 border border-slate-900 rounded-xl px-4 py-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors"
+                    >
+                      <option value="EURUSD">EURUSD</option>
+                      <option value="GBPUSD">GBPUSD</option>
+                      <option value="USDJPY">USDJPY</option>
+                      <option value="XAUUSD">XAUUSD</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-2">Account Balance ($)</label>
+                    <input 
+                      type="number" 
+                      value={balance} 
+                      onChange={(e) => setBalance(e.target.value)}
+                      className="w-full bg-slate-950 border border-slate-900 rounded-xl px-4 py-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-2">Risk (%)</label>
+                    <input 
+                      type="number" 
+                      step="0.1" 
+                      value={riskPercent} 
+                      onChange={(e) => setRiskPercent(e.target.value)}
+                      className="w-full bg-slate-950 border border-slate-900 rounded-xl px-4 py-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-2">Entry Price</label>
+                    <input 
+                      type="text" 
+                      value={entryPrice} 
+                      onChange={(e) => setEntryPrice(e.target.value)}
+                      className="w-full bg-slate-950 border border-slate-900 rounded-xl px-4 py-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-2">Stop Loss (Pips)</label>
+                    <input 
+                      type="number" 
+                      value={stopLoss} 
+                      onChange={(e) => setStopLoss(e.target.value)}
+                      className="w-full bg-slate-950 border border-slate-900 rounded-xl px-4 py-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-2">
+                  <button 
+                    type="submit"
+                    className="bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold py-3 px-6 rounded-xl text-xs flex items-center gap-1.5 transition-all drop-shadow-[0_0_8px_rgba(6,182,212,0.4)]"
+                  >
+                    CALCULATE EXPOSURE <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Additional Volatility Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-4 bg-slate-900/30 border border-slate-900 rounded-2xl flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">AI Confidence Score</span>
+                  <h4 className="text-lg font-bold text-slate-200 mt-1">88.4% probability</h4>
+                </div>
+                <div className="h-9 w-9 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-center text-emerald-400">
+                  <TrendingUp className="h-4.5 w-4.5" />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs text-slate-500 font-semibold uppercase mb-2">Balance Akun ($)</label>
-                <input 
-                  type="number" 
-                  value={balance} 
-                  onChange={(e) => setBalance(e.target.value)}
-                  placeholder="Contoh: 10000"
-                  className="w-full bg-slate-950 border border-blue-900/40 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-400 transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs text-slate-500 font-semibold uppercase mb-2">Toleransi Resiko (%)</label>
-                <input 
-                  type="number" 
-                  step="0.1" 
-                  value={riskPercent} 
-                  onChange={(e) => setRiskPercent(e.target.value)}
-                  placeholder="Contoh: 1"
-                  className="w-full bg-slate-950 border border-blue-900/40 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-400 transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs text-slate-500 font-semibold uppercase mb-2">Jarak Stop Loss (Pips)</label>
-                <input 
-                  type="number" 
-                  value={stopLoss} 
-                  onChange={(e) => setStopLoss(e.target.value)}
-                  placeholder="Contoh: 25"
-                  className="w-full bg-slate-950 border border-blue-900/40 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-400 transition-colors"
-                />
+              <div className="p-4 bg-slate-900/30 border border-slate-900 rounded-2xl flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Volatility</span>
+                  <h4 className="text-lg font-bold text-slate-200 mt-1">12.2% (Moderate)</h4>
+                </div>
+                <div className="h-9 w-9 bg-cyan-500/10 border border-cyan-500/20 rounded-lg flex items-center justify-center text-cyan-400">
+                  <Activity className="h-4.5 w-4.5" />
+                </div>
               </div>
             </div>
+
           </div>
 
-          {/* Outputs Column */}
-          <div className="md:col-span-2 space-y-6">
+          {/* RIGHT PANEL: Exposure Monitor (lg:col-span-4) */}
+          <div className="lg:col-span-4 space-y-8">
             
-            {/* Lot Size Card */}
-            <div className="p-8 bg-slate-900/20 border border-blue-900/30 rounded-3xl relative overflow-hidden flex flex-col justify-between">
-              <div className="absolute right-0 top-0 h-40 w-40 bg-cyan-500/5 rounded-full blur-3xl -z-10" />
-              <div>
-                <span className="text-xs text-cyan-400 font-semibold uppercase tracking-wider">Rekomendasi Volume Lot</span>
-                <h3 className="text-6xl md:text-7xl font-extrabold text-slate-50 mt-4 tracking-tight">
-                  {formattedLotSize} <span className="text-xl text-slate-500 font-semibold uppercase">Lots</span>
-                </h3>
-                <p className="text-sm text-slate-400 mt-4 max-w-lg leading-relaxed">
-                  Gunakan volume transaksi ini untuk membatasi kerugian Anda maksimal sebesar <span className="text-slate-200 font-bold">${calculatedRiskAmount.toFixed(2)}</span> jika pasar menyentuh Stop Loss Anda.
-                </p>
-              </div>
-            </div>
+            {isCalculated && (
+              <div className="p-6 bg-slate-900/30 border border-slate-900 rounded-2xl space-y-6 animate-fadeIn">
+                
+                {/* Radial Risk Dial */}
+                <div className="flex flex-col items-center justify-center border-b border-slate-900 pb-5">
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-3">Exposure Monitor</span>
+                  
+                  <div className="relative flex items-center justify-center h-28 w-28">
+                    <svg className="w-full h-full transform -rotate-90">
+                      <circle cx="56" cy="56" r="44" fill="none" stroke="#192030" strokeWidth="6" />
+                      <circle cx="56" cy="56" r="44" fill="none" stroke="#eab308" strokeWidth="6" 
+                        strokeDasharray={`${2 * Math.PI * 44}`} 
+                        strokeDashoffset={`${2 * Math.PI * 44 * (1 - 0.55)}`}
+                      />
+                    </svg>
+                    <div className="absolute text-center">
+                      <span className="text-sm font-black text-slate-100 uppercase tracking-wider">BALANCED</span>
+                      <p className="text-[8px] text-slate-500 font-bold uppercase mt-0.5">Risk dial</p>
+                    </div>
+                  </div>
+                </div>
 
-            {/* Calculations Breakdown */}
-            <div className="p-6 bg-slate-900/40 border border-blue-900/20 rounded-2xl space-y-4">
-              <h3 className="font-semibold text-slate-100 flex items-center gap-2 text-sm border-b border-blue-900/10 pb-3">
-                <Info className="h-4 w-4 text-cyan-400" /> Detail Kalkulasi Matematika
-              </h3>
-              
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div className="p-4 bg-slate-950/40 rounded-xl border border-blue-900/10">
-                  <span className="text-xs text-slate-500 block mb-0.5">Toleransi Kerugian Modal</span>
-                  <span className="font-semibold text-slate-200">${calculatedRiskAmount.toFixed(2)}</span>
+                {/* Sizing Stats Card */}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-slate-400 font-medium">Margin levels</span>
+                    <span className="text-slate-100 font-bold font-mono">322.4%</span>
+                  </div>
+
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-slate-400 font-medium">Drawdown impact</span>
+                    <span className="text-rose-400 font-bold font-mono">-0.42%</span>
+                  </div>
+
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-slate-400 font-medium">Risk Amount</span>
+                    <span className="text-slate-100 font-bold font-mono">${riskAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                  </div>
+
+                  <div className="p-4 bg-slate-950 border border-slate-900 rounded-xl space-y-2 pt-3">
+                    <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Suggested Position Size</span>
+                    <h3 className="text-3xl font-black text-cyan-400 font-mono tracking-tight">
+                      {finalLots} <span className="text-xs text-slate-500 uppercase font-bold">LOTS</span>
+                    </h3>
+                  </div>
                 </div>
-                <div className="p-4 bg-slate-950/40 rounded-xl border border-blue-900/10">
-                  <span className="text-xs text-slate-500 block mb-0.5">Pip Value per Standard Lot</span>
-                  <span className="font-semibold text-slate-200">${pipValue} per pip</span>
+
+                {/* Helpful Sizing Alert */}
+                <div className="p-4 bg-slate-950/40 rounded-xl border border-dashed border-slate-800 flex gap-3 text-[11px] leading-relaxed text-slate-500">
+                  <HelpCircle className="h-4.5 w-4.5 text-cyan-500 shrink-0 mt-0.5" />
+                  <p>
+                    Kalkulasi ini berdasarkan standard contract size. Selalu gunakan volume aman untuk mempertahankan rasio profit konsisten.
+                  </p>
                 </div>
-                <div className="p-4 bg-slate-950/40 rounded-xl border border-blue-900/10">
-                  <span className="text-xs text-slate-500 block mb-0.5">Jarak Stop Loss</span>
-                  <span className="font-semibold text-slate-200">{stopLossPips} pips</span>
-                </div>
-                <div className="p-4 bg-slate-950/40 rounded-xl border border-blue-900/10">
-                  <span className="text-xs text-slate-500 block mb-0.5">Volume Ideal (Sebelum Pembulatan)</span>
-                  <span className="font-semibold text-cyan-400">{suggestedLot.toFixed(4)} Lots</span>
-                </div>
+
               </div>
-              
-              <div className="p-4 bg-slate-950/20 rounded-xl border border-dashed border-blue-900/20 flex gap-3 text-xs leading-relaxed text-slate-400">
-                <HelpCircle className="h-5 w-5 text-cyan-500 shrink-0 mt-0.5" />
-                <p>
-                  Formula Posisi: Lot Size = (Balance Akun &times; Toleransi Resiko %) / (Stop Loss Pips &times; Pip Value).
-                  Volume minimum MetaTrader 5 adalah 0.01 lot. Selalu patuhi toleransi resiko maksimal 1% - 2% dari modal Anda demi kelangsungan modal jangka panjang.
-                </p>
-              </div>
-            </div>
-            
+            )}
+
           </div>
+
         </div>
       </main>
     </div>
